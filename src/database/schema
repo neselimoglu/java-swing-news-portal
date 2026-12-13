@@ -1,0 +1,63 @@
+-- DolicHenus News Portal
+-- Database schema derived from the project's JPA entities and JDBC queries.
+-- Run this script in MySQL before starting the application.
+
+CREATE DATABASE IF NOT EXISTS newssitedb
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE newssitedb;
+
+-- Common account information shared by readers, writers and administrators.
+CREATE TABLE IF NOT EXISTS usersdb (
+    email          VARCHAR(255) NOT NULL,
+    name           VARCHAR(255) NOT NULL,
+    surname        VARCHAR(255) NOT NULL,
+    password       VARCHAR(255) NOT NULL,
+    gender         VARCHAR(100) NOT NULL,
+    profile_photo  LONGBLOB NULL,
+    users_id       INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Reader-specific information.
+-- The application stores lists of preferences and interactions as JSON strings.
+CREATE TABLE IF NOT EXISTS readerdb (
+    email                 VARCHAR(255) NOT NULL,
+    favorite_genres_json  LONGTEXT NULL,
+    favorite_writers_json LONGTEXT NULL,
+    liked_news_json       LONGTEXT NULL,
+    disliked_news_json    LONGTEXT NULL,
+    my_comments_json      LONGTEXT NULL,
+    liked_comments_json   LONGTEXT NULL,
+    disliked_comments_json LONGTEXT NULL,
+    PRIMARY KEY (email),
+    CONSTRAINT fk_readerdb_users
+      FOREIGN KEY (email) REFERENCES usersdb(email)
+      ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Writer-specific information.
+CREATE TABLE IF NOT EXISTS writerdb (
+    email          VARCHAR(255) NOT NULL,
+    writer_id      INT NOT NULL DEFAULT 0,
+    favorite_genre VARCHAR(255) NULL,
+    genres_json    LONGTEXT NULL,
+    news_json      LONGTEXT NULL,
+    biography      LONGTEXT NULL,
+    PRIMARY KEY (email),
+    CONSTRAINT fk_writerdb_users
+      FOREIGN KEY (email) REFERENCES usersdb(email)
+      ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Administrator-specific information.
+-- permission_level is required by DatabaseCodes JDBC INSERT/SELECT statements.
+CREATE TABLE IF NOT EXISTS admindb (
+    email           VARCHAR(255) NOT NULL,
+    permission_level VARCHAR(100) NOT NULL,
+    PRIMARY KEY (email),
+    CONSTRAINT fk_admindb_users
+      FOREIGN KEY (email) REFERENCES usersdb(email)
+      ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
